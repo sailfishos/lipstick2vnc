@@ -406,8 +406,11 @@ ScreenToVnc::ScreenToVnc(QObject *parent, bool smoothScaling, float scalingFacto
         }
         close(fd);
     }
-    if (eventDev < 0) {
-        m_allFine = false;
+    if (eventDev < 0 && m_doMouseHandling) {
+        // No touchscreen: serve the screen view-only instead of refusing to start.
+        PRINT("No touchscreen found, pointer input disabled (view-only)");
+        m_doMouseHandling = false;
+        m_server->ptrAddEvent = rfbDefaultPtrAddEvent;
     }
 
 
