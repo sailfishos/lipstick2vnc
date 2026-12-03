@@ -76,6 +76,10 @@
 // TODO: make that configurable
 #define POINTER_DELAY 10
 
+#ifndef LIPSTICK2VNC_DATADIR
+#define LIPSTICK2VNC_DATADIR "/usr/share/lipstick2vnc"
+#endif
+
 #define test_bit(a, b) (a[b/8] & (1<<(b%8)))
 
 // static vars
@@ -217,8 +221,11 @@ ScreenToVnc::ScreenToVnc(QObject *parent, bool smoothScaling, float scalingFacto
     int sd_fds = sd_listen_fds(1);
     if (sd_fds) {
         for (int sd_fd = SD_LISTEN_FDS_START; sd_fd < (SD_LISTEN_FDS_START + sd_fds); sd_fd++) {
+            // AF_UNIX: a local-only socket (ListenStream=%t/...), so that
+            // nothing listens on the network.
             if (sd_is_socket(sd_fd, AF_INET6, SOCK_STREAM, 1)
-                || sd_is_socket(sd_fd, AF_INET, SOCK_STREAM, 1)) {
+                || sd_is_socket(sd_fd, AF_INET, SOCK_STREAM, 1)
+                || sd_is_socket(sd_fd, AF_UNIX, SOCK_STREAM, 1)) {
                 LOG() << "using given socket at FD:" << sd_fd;
                 m_server->autoPort = false;
                 m_server->port = 0;
@@ -403,8 +410,11 @@ ScreenToVnc::ScreenToVnc(QObject *parent, bool smoothScaling, float scalingFacto
         }
         close(fd);
     }
-    if (eventDev < 0) {
-        m_allFine = false;
+    if (eventDev < 0 && m_doMouseHandling) {
+        // No touchscreen: serve the screen view-only instead of refusing to start.
+        PRINT("No touchscreen found, pointer input disabled (view-only)");
+        m_doMouseHandling = false;
+        m_server->ptrAddEvent = rfbDefaultPtrAddEvent;
     }
 
 
@@ -570,11 +580,11 @@ void ScreenToVnc::rfbProcessTrigger()
 void ScreenToVnc::init_fingerPointers()
 {
     emptyMouseCursorInfo = ScreenToVnc::load_cursor_info_from_png(
-        "/usr/share/lipstick2vnc/cursor_empty.png");
+        LIPSTICK2VNC_DATADIR "/cursor_empty.png");
     pointerCursorInfo = ScreenToVnc::load_cursor_info_from_png(
-        "/usr/share/lipstick2vnc/cursor_pointer.png");
+        LIPSTICK2VNC_DATADIR "/cursor_pointer.png");
     pointerTouchCursorInfo = ScreenToVnc::load_cursor_info_from_png(
-        "/usr/share/lipstick2vnc/cursor_pointer_touch.png");
+        LIPSTICK2VNC_DATADIR "/cursor_pointer_touch.png");
 
     pointerFingerPtr = rfbMakeXCursor(pointerCursorInfo.width,
         pointerCursorInfo.height,
@@ -1281,6 +1291,15 @@ rfbNewClientAction ScreenToVnc::newclient(rfbClientPtr cl)
     QHostAddress remoteAddr = QHostAddress(QString::fromLatin1(cl->host));
 
     if (remoteAddr.isLoopback()) {
+        allowConnection = true;
+    }
+
+    // A Unix socket client is local by definition; the socket's file
+    // permissions decide who may connect. libvncserver gives it an empty host.
+    struct sockaddr_storage localAddr;
+    socklen_t localAddrLen = sizeof(localAddr);
+    if (getsockname(cl->sock, (struct sockaddr *)&localAddr, &localAddrLen) == 0
+        && localAddr.ss_family == AF_UNIX) {
         allowConnection = true;
     }
 

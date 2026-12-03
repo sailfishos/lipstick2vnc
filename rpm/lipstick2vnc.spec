@@ -42,11 +42,13 @@ ln -s ../vnc.socket %{buildroot}%{_userunitdir}/sockets.target.wants/vnc.socket
 %post
 systemctl-user daemon-reload || :
 systemctl-user stop vnc.service || :
+# vnc.socket moved from TCP port 5900 to a Unix socket: rebind it.
+systemctl-user try-restart vnc.socket || :
 
 %preun
 if [ "$1" == 0 ]
 then
-    systemctl-user stop vnc.service vnc.socket || :
+    systemctl-user stop vnc.service vnc.socket vnc-tcp.socket || :
 fi
 
 %postun
@@ -61,5 +63,6 @@ fi
 %{_datadir}/lipstick2vnc/cursor_pointer.png
 %{_datadir}/lipstick2vnc/cursor_pointer_touch.png
 %{_userunitdir}/vnc.socket
+%{_userunitdir}/vnc-tcp.socket
 %{_userunitdir}/vnc.service
 %{_userunitdir}/sockets.target.wants/vnc.socket
