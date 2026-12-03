@@ -1,6 +1,11 @@
 [Unit]
+Description=VNC server, on a local Unix socket
 Before=vnc.service
 
 [Socket]
-ListenStream=5900
+# Local only: the socket file is the user's own (mode 0600), so only the
+# session user's processes can connect. For TCP port 5900 instead, see
+# vnc-tcp.socket.
+ListenStream=%t/vnc.sock
+SocketMode=0600
 Accept=no

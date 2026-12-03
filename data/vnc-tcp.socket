@@ -1,0 +1,17 @@
+[Unit]
+Description=VNC server, on TCP port 5900
+Before=vnc.service
+
+[Socket]
+# Not enabled by default. There is no authentication; lipstick2vnc accepts
+# only loopback and USB network (rndis0) clients. Enable it instead of
+# vnc.socket, not as well: lipstick2vnc serves one listening socket (the
+# package enables vnc.socket, so mask it rather than disable it).
+#   systemctl --user mask --now vnc.socket
+#   systemctl --user enable --now vnc-tcp.socket
+ListenStream=5900
+Accept=no
+Service=vnc.service
+
+[Install]
+WantedBy=sockets.target

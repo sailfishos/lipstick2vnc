@@ -18,9 +18,20 @@ git clone https://github.com/mer-qa/lipstick2vnc.git
 * In the **Build** menu choose **Deploy All**, the created RPM file can now be installed on the device
 
 ## Run on device
-*Systemd* ensures that the VNC server is launched when a client connects to port 5900. So its logs go into the *systemd journal*. To spare resources the VNC server just runs while clients are connected.
+*Systemd* ensures that the VNC server is launched when a client connects. So its logs go into the *systemd journal*. To spare resources the VNC server just runs while clients are connected.
 
-There is no authentication! So connections are just accepted from usb network. So e.g. on Jolla phone you have to enable developer mode and when asked choose "Developer mode", default ip address is then 192.168.2.15 to connect to with the VNC client.
+By default the server listens on a local Unix socket only, `$XDG_RUNTIME_DIR/vnc.sock` (`/run/user/100000/vnc.sock`), which only the session user can open. Reach it from a computer through an SSH tunnel, for example:
+```
+ssh -L 5900:/run/user/100000/vnc.sock defaultuser@<device>
+```
+and point the VNC client at localhost:5900.
+
+To listen on TCP port 5900 instead, as user (not **root**):
+```
+systemctl --user mask --now vnc.socket
+systemctl --user enable --now vnc-tcp.socket
+```
+There is no authentication! So TCP connections are just accepted from loopback and the usb network. So e.g. on Jolla phone you have to enable developer mode and when asked choose "Developer mode", default ip address is then 192.168.2.15 to connect to with the VNC client.
 
 ## Debug on device
 If you want to run the server in the foreground, to follow any output, you need to stop the *systemd* socket listener, see below.
