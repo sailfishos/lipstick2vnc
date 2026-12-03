@@ -76,6 +76,10 @@
 // TODO: make that configurable
 #define POINTER_DELAY 10
 
+#ifndef LIPSTICK2VNC_DATADIR
+#define LIPSTICK2VNC_DATADIR "/usr/share/lipstick2vnc"
+#endif
+
 #define test_bit(a, b) (a[b/8] & (1<<(b%8)))
 
 // static vars
@@ -576,11 +580,11 @@ void ScreenToVnc::rfbProcessTrigger()
 void ScreenToVnc::init_fingerPointers()
 {
     emptyMouseCursorInfo = ScreenToVnc::load_cursor_info_from_png(
-        "/usr/share/lipstick2vnc/cursor_empty.png");
+        LIPSTICK2VNC_DATADIR "/cursor_empty.png");
     pointerCursorInfo = ScreenToVnc::load_cursor_info_from_png(
-        "/usr/share/lipstick2vnc/cursor_pointer.png");
+        LIPSTICK2VNC_DATADIR "/cursor_pointer.png");
     pointerTouchCursorInfo = ScreenToVnc::load_cursor_info_from_png(
-        "/usr/share/lipstick2vnc/cursor_pointer_touch.png");
+        LIPSTICK2VNC_DATADIR "/cursor_pointer_touch.png");
 
     pointerFingerPtr = rfbMakeXCursor(pointerCursorInfo.width,
         pointerCursorInfo.height,
