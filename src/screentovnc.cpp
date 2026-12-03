@@ -217,8 +217,11 @@ ScreenToVnc::ScreenToVnc(QObject *parent, bool smoothScaling, float scalingFacto
     int sd_fds = sd_listen_fds(1);
     if (sd_fds) {
         for (int sd_fd = SD_LISTEN_FDS_START; sd_fd < (SD_LISTEN_FDS_START + sd_fds); sd_fd++) {
+            // AF_UNIX: a local-only socket (ListenStream=%t/...), so that
+            // nothing listens on the network.
             if (sd_is_socket(sd_fd, AF_INET6, SOCK_STREAM, 1)
-                || sd_is_socket(sd_fd, AF_INET, SOCK_STREAM, 1)) {
+                || sd_is_socket(sd_fd, AF_INET, SOCK_STREAM, 1)
+                || sd_is_socket(sd_fd, AF_UNIX, SOCK_STREAM, 1)) {
                 LOG() << "using given socket at FD:" << sd_fd;
                 m_server->autoPort = false;
                 m_server->port = 0;
@@ -1281,6 +1284,15 @@ rfbNewClientAction ScreenToVnc::newclient(rfbClientPtr cl)
     QHostAddress remoteAddr = QHostAddress(QString::fromLatin1(cl->host));
 
     if (remoteAddr.isLoopback()) {
+        allowConnection = true;
+    }
+
+    // A Unix socket client is local by definition; the socket's file
+    // permissions decide who may connect. libvncserver gives it an empty host.
+    struct sockaddr_storage localAddr;
+    socklen_t localAddrLen = sizeof(localAddr);
+    if (getsockname(cl->sock, (struct sockaddr *)&localAddr, &localAddrLen) == 0
+        && localAddr.ss_family == AF_UNIX) {
         allowConnection = true;
     }
 
