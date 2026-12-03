@@ -10,7 +10,6 @@ OTHER_FILES += \
     rpm/lipstick2vnc.spec \
     data/vnc.socket \
     data/vnc.service \
-    data/20-lipstick2vnc-configurator \
     data/cursor_pointer.png \
     data/cursor_pointer_touch.png \
     data/cursor_empty.png
@@ -21,9 +20,6 @@ systemd_vnc.files = \
 
 systemd_vnc.path = /usr/lib/systemd/user/
 
-oneshot.files = data/20-lipstick2vnc-configurator
-oneshot.path  = /usr/lib/oneshot.d/
-
 cursor_image.files = \
     data/cursor_pointer.png \
     data/cursor_pointer_touch.png \
@@ -31,4 +27,4 @@ cursor_image.files = \
 
 cursor_image.path = /usr/share/lipstick2vnc/
 
-INSTALLS = systemd_vnc oneshot cursor_image
+INSTALLS = systemd_vnc cursor_image
