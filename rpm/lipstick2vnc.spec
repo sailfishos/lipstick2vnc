@@ -16,12 +16,8 @@ BuildRequires:  pkgconfig(Qt5Quick)
 BuildRequires:  pkgconfig(Qt5Gui)
 BuildRequires:  pkgconfig(wayland-client)
 BuildRequires:  qt5-qtwayland-wayland_egl-devel
-BuildRequires:  oneshot
-Requires:       oneshot
 Requires:       jolla-sessions-qt5 >= 1.2.7
 Requires(pre):  sailfish-setup
-%{_oneshot_requires_post}
-
 
 %description
 %{summary}.
@@ -46,7 +42,6 @@ ln -s ../vnc.socket %{buildroot}%{_userunitdir}/sockets.target.wants/vnc.socket
 %post
 systemctl-user daemon-reload || :
 systemctl-user stop vnc.service || :
-%{_bindir}/add-oneshot 20-lipstick2vnc-configurator || :
 
 %preun
 if [ "$1" == 0 ]
@@ -65,7 +60,6 @@ fi
 %{_datadir}/lipstick2vnc/cursor_empty.png
 %{_datadir}/lipstick2vnc/cursor_pointer.png
 %{_datadir}/lipstick2vnc/cursor_pointer_touch.png
-%attr(755, root, root) %{_oneshotdir}/20-lipstick2vnc-configurator
 %{_userunitdir}/vnc.socket
 %{_userunitdir}/vnc.service
 %{_userunitdir}/sockets.target.wants/vnc.socket
