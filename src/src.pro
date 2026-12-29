@@ -7,10 +7,11 @@ TARGET = lipstick2vnc
 target.path += /usr/bin
 INSTALLS = target
 
+QMAKE_CXXFLAGS += -include wayland-client.h
+
 CONFIG   += link_pkgconfig wayland-scanner
 PKGCONFIG += libvncserver libsystemd wayland-client
 WAYLANDCLIENTSOURCES += protocol/lipstick-recorder.xml
-
 
 SOURCES += \
     screentovnc.cpp \
