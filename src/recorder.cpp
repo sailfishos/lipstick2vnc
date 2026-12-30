@@ -32,6 +32,7 @@
 
 #include <qpa/qplatformnativeinterface.h>
 
+#include <wayland-client.h>
 #include "wayland-lipstick-recorder-client-protocol.h"
 #include "recorder.h"
 #include "logging.h"
