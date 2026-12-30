@@ -37,8 +37,13 @@
 #define LOG() \
     qDebug() << LOG_HEADER()
 
+#if QT_VERSION >= QT_VERSION_CHECK(5, 14, 0)
+#define PRINT(msg) \
+    QTextStream(stdout) << "lipstick2vnc: " << msg << Qt::endl;
+#else
 #define PRINT(msg) \
     QTextStream(stdout) << "lipstick2vnc: " << msg << endl;
+#endif
 
 #define IN LOG() << "IN"
 #define OUT LOG() << "OUT"

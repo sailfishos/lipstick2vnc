@@ -491,13 +491,13 @@ bool ScreenToVnc::event(QEvent *e)
             img = img;
             break;
         case Landscape:
-            img = img.transformed(QMatrix().rotate(-90.0));
+            img = img.transformed(QTransform().rotate(-90.0));
             break;
         case PortraitInverted:
-            img = img.transformed(QMatrix().rotate(180.0));
+            img = img.transformed(QTransform().rotate(180.0));
             break;
         case LandscapeInverted:
-            img = img.transformed(QMatrix().rotate(90.0));
+            img = img.transformed(QTransform().rotate(90.0));
             break;
         default:
             LOG() << "ERROR: invalid orientation";
@@ -1056,39 +1056,39 @@ void ScreenToVnc::mouseHandler(int buttonMask, int x, int y, rfbClientPtr cl)
             }
 
             if (hasBntTouch) {
-                if (write(eventDev, &event_btn_touch, sizeof(event_btn_touch)) < sizeof(event_btn_touch)) {
+                if ((size_t)write(eventDev, &event_btn_touch, sizeof(event_btn_touch)) < sizeof(event_btn_touch)) {
                     LOG() << "write event_btn_touch failed: " << strerror(errno);
                     return;
                 }
             }
 
             if (hasAbsMtTouchMajor) {
-                if (write(eventDev, &event_mt_touch_major, sizeof(event_mt_touch_major)) < sizeof(event_mt_touch_major)) {
+                if ((size_t)write(eventDev, &event_mt_touch_major, sizeof(event_mt_touch_major)) < sizeof(event_mt_touch_major)) {
                     LOG() << "write event_mt_touch_major failed: " << strerror(errno);
                     return;
                 }
             }
 
             if (hasAbsMtWidthMajor) {
-                if (write(eventDev, &event_mt_width_major, sizeof(event_mt_width_major)) < sizeof(event_mt_width_major)) {
+                if ((size_t)write(eventDev, &event_mt_width_major, sizeof(event_mt_width_major)) < sizeof(event_mt_width_major)) {
                     LOG() << "write event_mt_width_major failed: " << strerror(errno);
                     return;
                 }
             }
 
             if (isTypeA) {
-                if (write(eventDev, &event_mt_report, sizeof(event_mt_report)) < sizeof(event_mt_report)) {
+                if ((size_t)write(eventDev, &event_mt_report, sizeof(event_mt_report)) < sizeof(event_mt_report)) {
                     LOG() << "write event_mt_report failed: " << strerror(errno);
                     return;
                 }
             } else {
-                if (write(eventDev, &event_mt_tracking_id, sizeof(event_mt_tracking_id)) < sizeof(event_mt_tracking_id)) {
+                if ((size_t)write(eventDev, &event_mt_tracking_id, sizeof(event_mt_tracking_id)) < sizeof(event_mt_tracking_id)) {
                     LOG() << "write event_mt_tracking_id failed: " << strerror(errno);
                     return;
                 }
             }
 
-            if (write(eventDev, &event_end, sizeof(event_end)) < sizeof(event_end)) {
+            if ((size_t)write(eventDev, &event_end, sizeof(event_end)) < sizeof(event_end)) {
                 LOG() << "write event_end failed: " << strerror(errno);
                 return;
             }
@@ -1169,65 +1169,65 @@ void ScreenToVnc::mouseHandler(int buttonMask, int x, int y, rfbClientPtr cl)
             }
 
             if (!isTypeA && hasAbsMtTrackingId && !cd->dragMode) {
-                if (write(eventDev, &event_mt_tracking_id, sizeof(event_mt_tracking_id)) < sizeof(event_mt_tracking_id)) {
+                if ((size_t)write(eventDev, &event_mt_tracking_id, sizeof(event_mt_tracking_id)) < sizeof(event_mt_tracking_id)) {
                     LOG() << "write event_mt_tracking_id failed: " << strerror(errno);
                     return;
                 }
             }
 
             if (hasBntTouch && !cd->dragMode) {
-                if (write(eventDev, &event_btn_touch, sizeof(event_btn_touch)) < sizeof(event_btn_touch)) {
+                if ((size_t)write(eventDev, &event_btn_touch, sizeof(event_btn_touch)) < sizeof(event_btn_touch)) {
                     LOG() << "write event_btn_touch failed: " << strerror(errno);
                     return;
                 }
             }
 
-            if (write(eventDev, &event_x, sizeof(event_x)) < sizeof(event_x)) {
+            if ((size_t)write(eventDev, &event_x, sizeof(event_x)) < sizeof(event_x)) {
                 LOG() << "write event_x failed: " << strerror(errno);
                 return;
             }
 
-            if (write(eventDev, &event_y, sizeof(event_y)) < sizeof(event_y)) {
+            if ((size_t)write(eventDev, &event_y, sizeof(event_y)) < sizeof(event_y)) {
                 LOG() << "write event_y failed: " << strerror(errno);
                 return;
             }
 
             if (hasAbsMtPressure) {
-                if (write(eventDev, &event_pressure, sizeof(event_pressure)) < sizeof(event_pressure)) {
+                if ((size_t)write(eventDev, &event_pressure, sizeof(event_pressure)) < sizeof(event_pressure)) {
                     LOG() << "write event_pressure failed: " << strerror(errno);
                     return;
                 }
             }
 
             if (hasAbsMtTouchMajor) {
-                if (write(eventDev, &event_mt_touch_major, sizeof(event_mt_touch_major)) < sizeof(event_mt_touch_major)) {
+                if ((size_t)write(eventDev, &event_mt_touch_major, sizeof(event_mt_touch_major)) < sizeof(event_mt_touch_major)) {
                     LOG() << "write event_mt_touch_major failed: " << strerror(errno);
                     return;
                 }
             }
 
             if (hasAbsMtWidthMajor) {
-                if (write(eventDev, &event_mt_width_major, sizeof(event_mt_width_major)) < sizeof(event_mt_width_major)) {
+                if ((size_t)write(eventDev, &event_mt_width_major, sizeof(event_mt_width_major)) < sizeof(event_mt_width_major)) {
                     LOG() << "write event_mt_width_major failed: " << strerror(errno);
                     return;
                 }
             }
 
             if (isTypeA && hasAbsMtTrackingId) {
-                if (write(eventDev, &event_mt_tracking_id, sizeof(event_mt_tracking_id)) < sizeof(event_mt_tracking_id)) {
+                if ((size_t)write(eventDev, &event_mt_tracking_id, sizeof(event_mt_tracking_id)) < sizeof(event_mt_tracking_id)) {
                     LOG() << "write event_mt_tracking_id failed: " << strerror(errno);
                     return;
                 }
             }
 
             if (isTypeA) {
-                if (write(eventDev, &event_mt_report, sizeof(event_mt_report)) < sizeof(event_mt_report)) {
+                if ((size_t)write(eventDev, &event_mt_report, sizeof(event_mt_report)) < sizeof(event_mt_report)) {
                     LOG() << "write event_mt_report failed: " << strerror(errno);
                     return;
                 }
             }
 
-            if (write(eventDev, &event_end, sizeof(event_end)) < sizeof(event_end)) {
+            if ((size_t)write(eventDev, &event_end, sizeof(event_end)) < sizeof(event_end)) {
                 LOG() << "write event_end failed: " << strerror(errno);
                 return;
             }
